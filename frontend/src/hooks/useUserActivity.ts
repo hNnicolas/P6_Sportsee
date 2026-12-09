@@ -35,7 +35,7 @@ interface UserActivityHook {
   error: string | null;
 }
 
-const API_BASE_URL = "http://localhost:8000";
+const API_BASE_URL = "";
 
 // --- Helper : calcul de la semaine ISO ---
 function getWeekISO(dateString: string): string {

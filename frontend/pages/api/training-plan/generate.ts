@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from "next";
+import { getSessionUser } from "@/src/server/auth";
 
 type TrainingPlanRequest = {
   level: string; // "débutant" | "intermédiaire" | "avancé"
@@ -18,6 +19,10 @@ export default async function handler(
 ) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Méthode non autorisée" });
+  }
+
+  if (!getSessionUser(req)) {
+    return res.status(401).json({ error: "Authentification requise" });
   }
 
   const { level, goal, availableDays, age, weight } =

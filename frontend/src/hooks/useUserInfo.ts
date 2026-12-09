@@ -28,7 +28,7 @@ interface UserInfo {
   statistics: Statistics;
 }
 
-const API_BASE_URL = "http://localhost:8000";
+const API_BASE_URL = "";
 
 export default function useUserInfo(token: string | null) {
   const [data, setData] = useState<UserInfo | null>(null);

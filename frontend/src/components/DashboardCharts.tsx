@@ -140,7 +140,7 @@ export default function DashboardCharts() {
             <p style={{ color: "#707070", fontWeight: "bold" }}>Distance</p>
             <p>
               <span style={{ color: "#F4320C", fontWeight: "bold" }}>
-                {totalDistance}
+                {totalDistance.toFixed(1)}
               </span>{" "}
               <span style={{ color: "#FCC1B6" }}>kilomètres</span>
             </p>

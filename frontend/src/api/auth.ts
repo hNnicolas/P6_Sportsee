@@ -1,5 +1,5 @@
 export const loginUser = async (username: string, password: string) => {
-  const response = await fetch("http://localhost:8000/api/login", {
+  const response = await fetch("/api/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username, password }),
@@ -15,7 +15,7 @@ export const loginUser = async (username: string, password: string) => {
 };
 
 export const getUserById = async (token: string) => {
-  const response = await fetch("http://localhost:8000/api/user-info", {
+  const response = await fetch("/api/user-info", {
     headers: {
       Authorization: `Bearer ${token}`,
     },
@@ -37,7 +37,7 @@ export const getUserActivity = async (
   endWeek: string
 ) => {
   const response = await fetch(
-    `http://localhost:8000/api/user-activity?startWeek=${encodeURIComponent(startWeek)}&endWeek=${encodeURIComponent(endWeek)}`,
+    `/api/user-activity?startWeek=${encodeURIComponent(startWeek)}&endWeek=${encodeURIComponent(endWeek)}`,
     {
       headers: {
         Authorization: `Bearer ${token}`,
