@@ -33,9 +33,9 @@ export default async function handler(
   }
 
   try {
-    const apiKey = process.env.MISTRAL_API_KEY;
+    const apiKey = process.env.OPENAI_API_KEY;
     if (!apiKey) {
-      throw new Error("Clé API Mistral manquante dans .env.local");
+      throw new Error("Clé API OpenAI manquante dans .env.local");
     }
 
     const systemPrompt = `
@@ -54,11 +54,12 @@ Règles :
     - duree : durée de l'exercice
     - repos : durée du repos
 - Ne jamais changer le type des champs
+- Structure : { "plan_entrainement": { "semaine_1": { "lundi": { "seance": ..., "exercices": [{ "nom": ..., "duree": ..., "repos": ... }] } } } }, 4 semaines
 - Répond uniquement en JSON valide, ASCII pour les clés, sans texte supplémentaire
 `.replace(/\n/g, " ");
 
-    const mistralRes = await fetch(
-      "https://api.mistral.ai/v1/chat/completions",
+    const aiRes = await fetch(
+      "https://api.openai.com/v1/chat/completions",
       {
         method: "POST",
         headers: {
@@ -66,7 +67,8 @@ Règles :
           Authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify({
-          model: "mistral-small-latest",
+          model: "gpt-4o-mini",
+          response_format: { type: "json_object" },
           messages: [
             { role: "system", content: systemPrompt },
             {
@@ -79,19 +81,19 @@ Règles :
       }
     );
 
-    if (!mistralRes.ok) {
-      const errText = await mistralRes.text();
-      throw new Error(`Erreur Mistral: ${errText}`);
+    if (!aiRes.ok) {
+      const errText = await aiRes.text();
+      throw new Error(`Erreur OpenAI: ${errText}`);
     }
 
-    const data = await mistralRes.json();
+    const data = await aiRes.json();
     const planJSON = data.choices?.[0]?.message?.content;
 
     if (!planJSON) {
-      throw new Error("Mistral n'a pas renvoyé de contenu.");
+      throw new Error("OpenAI n'a pas renvoyé de contenu.");
     }
 
-    console.log("Plan brut Mistral :", planJSON);
+    console.log("Plan brut OpenAI :", planJSON);
 
     // Fonction utilitaire pour normaliser les clés après parsing
     function normalizeKeys(obj: any): any {
@@ -114,8 +116,8 @@ Règles :
     try {
       parsedPlan = JSON.parse(planJSON); // Parse brut, pas de nettoyage agressif
     } catch (err) {
-      console.error("JSON invalide reçu de Mistral :", planJSON);
-      throw new Error("Le JSON retourné par Mistral est invalide");
+      console.error("JSON invalide reçu d'OpenAI :", planJSON);
+      throw new Error("Le JSON retourné par OpenAI est invalide");
     }
 
     const plan = normalizeKeys(parsedPlan);

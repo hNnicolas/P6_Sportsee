@@ -20,9 +20,9 @@ export default async function handler(
   }
 
   try {
-    const apiKey = process.env.MISTRAL_API_KEY;
+    const apiKey = process.env.OPENAI_API_KEY;
     if (!apiKey) {
-      throw new Error("Clé API Mistral manquante dans .env.local");
+      throw new Error("Clé API OpenAI manquante dans .env.local");
     }
 
     // Prompt optimisé pour le coach IA
@@ -45,8 +45,8 @@ Règles :
 - Maintiens toujours le persona de coach.
 `;
 
-    const mistralRes = await fetch(
-      "https://api.mistral.ai/v1/chat/completions",
+    const aiRes = await fetch(
+      "https://api.openai.com/v1/chat/completions",
       {
         method: "POST",
         headers: {
@@ -54,7 +54,7 @@ Règles :
           Authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify({
-          model: "mistral-small-latest",
+          model: "gpt-4o-mini",
           messages: [
             { role: "system", content: systemPrompt },
             { role: "user", content: message },
@@ -63,12 +63,12 @@ Règles :
       }
     );
 
-    if (!mistralRes.ok) {
-      const errText = await mistralRes.text();
-      throw new Error(`Erreur Mistral: ${errText}`);
+    if (!aiRes.ok) {
+      const errText = await aiRes.text();
+      throw new Error(`Erreur OpenAI: ${errText}`);
     }
 
-    const data = await mistralRes.json();
+    const data = await aiRes.json();
     const botResponse = data.choices?.[0]?.message?.content || "Réponse vide";
 
     res.status(200).json({ response: botResponse });
