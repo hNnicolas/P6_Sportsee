@@ -54,7 +54,7 @@ Règles :
           Authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify({
-          model: "mistral-tiny",
+          model: "mistral-small-latest",
           messages: [
             { role: "system", content: systemPrompt },
             { role: "user", content: message },
